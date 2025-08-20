@@ -133,15 +133,12 @@ CycleApps(direction := 1) {
 SnapLeft() {
     Send "#{Left}"
 }
-
 SnapRight() {
     Send "#{Right}"
 }
-
 SnapUp() {
     Send "#{Up}"
 }
-
 SnapDown() {
     Send "#{Down}"
 }
@@ -156,19 +153,15 @@ MaximizeWindow() {
 VD_Prev() {
     Send "#^{Left}"         ; Win+Ctrl+Left
 }
-
 VD_Next() {
     Send "#^{Right}"        ; Win+Ctrl+Right
 }
-
 VD_New() {
     Send "#^{d}"            ; Win+Ctrl+D
 }
-
 VD_Close() {
     Send "#^{F4}"           ; Win+Ctrl+F4
 }
-
 GoToDesktopIndex(idx) {
     if (idx < 1) {
         return
@@ -194,17 +187,17 @@ StartMouseMode() {
     global __mouse_mode := true
     ToolTip "Mouse mode: h/j/k/l move · u=Left · o=Right · i=Middle · =/- wheel · Esc to exit", A_ScreenWidth-520, A_ScreenHeight-70
 }
-
 EndMouseMode() {
     global __mouse_mode := false
     ToolTip()
 }
-
+; v2-correct: absolute move (no 4th param). Reads current cursor & offsets.
 MouseStep(dx, dy) {
     step := 12
     if GetKeyState("Shift","P")
         step *= 3
-    MouseMove dx*step, dy*step, 0, true  ; true = relative
+    MouseGetPos &mx, &my
+    MouseMove mx + dx*step, my + dy*step, 0
 }
 
 #HotIf __mouse_mode
@@ -228,12 +221,10 @@ StartScrollMode() {
     global __scroll_mode := true
     ToolTip "Scroll mode: j/k vertical · h/l horizontal · Shift=fast · Esc to exit", A_ScreenWidth-480, A_ScreenHeight-70
 }
-
 EndScrollMode() {
     global __scroll_mode := false
     ToolTip()
 }
-
 SendScroll(axis, amount) {
     speed := GetKeyState("Shift","P") ? 9 : 3
     if (axis = "v" && amount > 0) {
@@ -246,7 +237,6 @@ SendScroll(axis, amount) {
         Send "{WheelLeft " speed "}"
     }
 }
-
 #HotIf __scroll_mode
 j:: SendScroll("v", +1)
 k:: SendScroll("v", -1)
@@ -271,12 +261,10 @@ CenterMouseOnActive(highlight := false) {
     WinGetPos &x, &y, &w, &h, "A"
     MouseMove x + w//2, y + h//2, 0
     if highlight {
-        ; brief highlight without lambda (avoid parser quirks)
         ToolTip "◉", x + w//2, y + h//2
         SetTimer ClearToolTip, -300
     }
 }
-
 ClearToolTip() {
     ToolTip()
 }
@@ -285,7 +273,6 @@ ClearToolTip() {
 FocusNext() {
     Send "{Tab}"
 }
-
 FocusPrev() {
     Send "+{Tab}"
 }
